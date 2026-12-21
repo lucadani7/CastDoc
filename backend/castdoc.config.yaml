@@ -16,7 +16,7 @@ server:
   maxUploadMB: 50
   maxConcurrentConversions: 2 # extra conversions wait in a queue
   jobRetentionMinutes: 15 # how long a finished job stays available for download
-  corsOrigin: "*" # or a list, e.g. ["https://castdoc.pages.dev"]
+  corsOrigin: ["https://castdoc.getastrobyte.com"] # or "*" to allow any site
 
 # Conversion cache. Entries expire after `ttlHours` without being used, and when the total
 # size exceeds `maxSizeMB` the least recently used entries are evicted first.
