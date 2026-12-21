@@ -132,6 +132,19 @@ Run the backend in a container with the tools installed (not on Vercel or other 
 The frontend is static (`pnpm build`) and can be hosted anywhere static files are served;
 set `VITE_API_URL` to the backend's address and `corsOrigin` in the server configuration.
 
+### Free hosting (Render + Vercel)
+
+The backend can run on Render's free plan using `render.yaml` (a Blueprint that builds
+`backend/Dockerfile`): in the Render dashboard choose **New → Blueprint** and select this repository.
+The server picks up Render's `PORT` automatically. Then deploy `frontend/` on Vercel with
+`VITE_API_URL` set to the Render URL (no trailing slash). Free-plan caveats:
+
+- the service sleeps after about 15 minutes without traffic, so the first request takes ~1 minute;
+- the disk is ephemeral, so the conversion cache is emptied on every restart (fine for a demo);
+- 512 MB of RAM is tight for LibreOffice; if conversions get killed, set
+  `maxConcurrentConversions: 1` in `backend/castdoc.config.yaml`;
+- set `corsOrigin` there to your Vercel address once you know it.
+
 ## Code style
 
 Formatting and linting for the whole repository are handled by [Biome](https://biomejs.dev)

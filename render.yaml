@@ -1,0 +1,13 @@
+# Render Blueprint: the CastDoc backend as a Docker web service (free plan).
+# Frontend: host it separately (e.g. Vercel) and point VITE_API_URL at this service's URL.
+services:
+  - type: web
+    name: castdoc-api
+    runtime: docker
+    plan: free
+    dockerfilePath: ./backend/Dockerfile
+    dockerContext: ./backend
+    healthCheckPath: /api/health
+    autoDeploy: true
+    # The server listens on $PORT (set by Render); the cache lives on the container's
+    # ephemeral disk and is lost on every restart or deploy.
