@@ -1,0 +1,24 @@
+# Run everything behind Nginx:  docker compose up --build   ->  http://localhost:8080
+services:
+  backend:
+    build: ./backend
+    restart: unless-stopped
+    environment:
+      CASTDOC_CONFIG: /app/castdoc.config.yaml
+    volumes:
+      - cache:/app/data # conversion cache survives restarts and rebuilds
+    expose:
+      - "3001" # reachable only from other containers, not from the host
+
+  web:
+    build:
+      context: .
+      dockerfile: deploy/web.Dockerfile
+    restart: unless-stopped
+    depends_on:
+      - backend
+    ports:
+      - "8080:80"
+
+volumes:
+  cache:

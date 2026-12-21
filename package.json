@@ -1,0 +1,14 @@
+{
+  "name": "castdoc",
+  "private": true,
+  "description": "CastDoc: repository-wide tooling (formatting and linting with Biome)",
+  "scripts": {
+    "format": "biome format --write .",
+    "lint": "biome lint .",
+    "check": "biome check .",
+    "fix": "biome check --write ."
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.6.11"
+  }
+}

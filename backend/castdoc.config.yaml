@@ -1,0 +1,103 @@
+# CastDoc server configuration.
+# Each conversion names the tool that performs it.
+#
+# Types are file extensions: lowercase, no dot (md, docx, pdf...).
+# In "command", the first element is the executable (looked up on PATH), the rest are arguments.
+# Placeholders inside arguments:
+#   {input}   the source file (input.<from>)
+#   {output}  the expected result file (output.<to>)
+#   {outdir}  the working directory of the conversion (for tools that choose their own output name)
+# The command runs WITHOUT a shell, in a temporary directory, with a timeout.
+# Conversions whose tool is not installed are skipped at startup (with a warning).
+
+server:
+  host: 0.0.0.0
+  port: 3001
+  maxUploadMB: 50
+  maxConcurrentConversions: 2 # extra conversions wait in a queue
+  jobRetentionMinutes: 15 # how long a finished job stays available for download
+  corsOrigin: "*" # or a list, e.g. ["https://castdoc.pages.dev"]
+
+# Conversion cache. Entries expire after `ttlHours` without being used, and when the total
+# size exceeds `maxSizeMB` the least recently used entries are evicted first.
+cache:
+  dir: ./data/cache
+  maxSizeMB: 512
+  ttlHours: 168 # 7 days
+  sweepIntervalMinutes: 10
+
+conversions:
+  # ---- PostScript <-> PDF (Ghostscript)
+  - from: ps
+    to: pdf
+    command: [ps2pdf, "{input}", "{output}"]
+  - from: pdf
+    to: ps
+    command: [pdf2ps, "{input}", "{output}"]
+
+  # ---- Pandoc: Markdown, HTML, Word, OpenDocument, EPUB
+  - from: md
+    to: html
+    command: [pandoc, "-t", "html5", "--standalone", "-o", "{output}", "{input}"]
+  - from: md
+    to: docx
+    command: [pandoc, "-o", "{output}", "{input}"]
+  - from: md
+    to: odt
+    command: [pandoc, "-o", "{output}", "{input}"]
+  - from: md
+    to: epub
+    command: [pandoc, "-o", "{output}", "{input}"]
+  - from: html
+    to: md
+    command: [pandoc, "-t", "gfm", "-o", "{output}", "{input}"]
+  - from: html
+    to: docx
+    command: [pandoc, "-o", "{output}", "{input}"]
+  - from: docx
+    to: md
+    command: [pandoc, "-t", "gfm", "-o", "{output}", "{input}"]
+  - from: docx
+    to: html
+    command: [pandoc, "--standalone", "-o", "{output}", "{input}"]
+  - from: odt
+    to: md
+    command: [pandoc, "-t", "gfm", "-o", "{output}", "{input}"]
+  - from: odt
+    to: html
+    command: [pandoc, "--standalone", "-o", "{output}", "{input}"]
+
+  # ---- LibreOffice (headless): Office documents -> PDF and between each other
+  - from: docx
+    to: pdf
+    timeoutSec: 120
+    command: [soffice, "--headless", "--convert-to", "pdf", "--outdir", "{outdir}", "{input}"]
+  - from: doc
+    to: pdf
+    timeoutSec: 120
+    command: [soffice, "--headless", "--convert-to", "pdf", "--outdir", "{outdir}", "{input}"]
+  - from: odt
+    to: pdf
+    timeoutSec: 120
+    command: [soffice, "--headless", "--convert-to", "pdf", "--outdir", "{outdir}", "{input}"]
+  - from: pptx
+    to: pdf
+    timeoutSec: 120
+    command: [soffice, "--headless", "--convert-to", "pdf", "--outdir", "{outdir}", "{input}"]
+  - from: xlsx
+    to: pdf
+    timeoutSec: 120
+    command: [soffice, "--headless", "--convert-to", "pdf", "--outdir", "{outdir}", "{input}"]
+  - from: docx
+    to: odt
+    timeoutSec: 120
+    command: [soffice, "--headless", "--convert-to", "odt", "--outdir", "{outdir}", "{input}"]
+  - from: odt
+    to: docx
+    timeoutSec: 120
+    command: [soffice, "--headless", "--convert-to", "docx", "--outdir", "{outdir}", "{input}"]
+
+  # Example for other tools (latex2html, asp2php, etc.): add a new entry, no code needed.
+  # - from: tex
+  #   to: html
+  #   command: [latex2html, "..."]
